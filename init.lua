@@ -214,6 +214,22 @@ vim.lsp.enable("bashls")
 vim.lsp.enable("zls")
 vim.lsp.enable("lua_ls")
 
+vim.lsp.config("csharp_ls", {
+	cmd = { "csharp-ls" },
+	get_language_id = function(_, ft)
+		return ft == "cs" and "csharp" or ft
+	end,
+	settings = {
+		csharp = {
+			logLevel = "info", -- "trace" | "debug" | "info" | "warning" | "error"
+			analyzersEnabled = false,
+			useMetadataUris = false, -- needed for decompiled sources + csharpls-extended-lsp
+			applyFormattingOptions = false,
+		},
+	},
+})
+vim.lsp.enable("csharp_ls")
+
 vim.lsp.config("pyright", {
 	cmd = { "pyright-langserver", "--stdio" },
 	filetypes = { "python" },
@@ -297,6 +313,14 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+-- vim.api.nvim_create_autocmd("LspAttach", {
+-- 	callback = function(args)
+-- 		vim.keymap.set("n", "K", vim.lsp.buf.hover, {
+-- 			buffer = args.buf,
+-- 			desc = "LSP Hover Documentation",
+-- 		})
+-- 	end,
+-- })
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(args)
 		vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
