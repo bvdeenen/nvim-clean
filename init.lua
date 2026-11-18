@@ -360,3 +360,7 @@ vim.diagnostic.config({
 	virtual_text = true,
 	signs = true,
 })
+
+vim.keymap.set("n", "<leader>cp", function()
+	vim.fn.setreg("+", vim.fn.expand("%"))
+end, { desc = "Copy full file path" })
