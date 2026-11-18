@@ -100,6 +100,7 @@ vim.pack.add({
 	gh("hrsh7th/nvim-cmp"),
 	gh("stevearc/conform.nvim"),
 	"https://codeberg.org/ziglang/zig.vim",
+	gh("neovim/nvim-lspconfig"),
 })
 
 -- Ensure all start/ plugins are sourced before require() calls below.
@@ -213,6 +214,18 @@ vim.lsp.enable("pyright")
 vim.lsp.enable("bashls")
 vim.lsp.enable("zls")
 vim.lsp.enable("lua_ls")
+local cucumber = {
+	features = { "modules/**/Features/**/*.feature", "sims/**/Features/**/*.feature" },
+	glue = { "modules/**/StepDefinitions/**/*.cs", "sims/**/StepDefinitions/**/*.cs" },
+	parameterTypes = { { name = "decimal", regexp = "-?\\d*\\.?\\d+" } },
+}
+vim.lsp.config("cucumber_language_server", {
+	cmd = { "cucumber-language-server", "--stdio" },
+	filetypes = { "cucumber" },
+	root_markers = { ".git" },
+	settings = { cucumber = cucumber },
+})
+vim.lsp.enable("cucumber_language_server")
 
 vim.lsp.config("csharp_ls", {
 	cmd = { "csharp-ls" },
