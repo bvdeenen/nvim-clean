@@ -175,6 +175,30 @@ cmp.setup({
 	}),
 })
 
+-- [[ Autoformat on save ]]
+-- Disabled by default. Enable per file with a marker in the first or last
+-- 'modelines' lines (default 5), e.g. a comment containing:
+--   autoformat: on
+-- `vim.b.autoformat = true/false` overrides the marker for the current buffer.
+local function autoformat_enabled(bufnr)
+	local override = vim.b[bufnr].autoformat
+	if override ~= nil then
+		return override
+	end
+	local n = vim.o.modelines
+	local count = vim.api.nvim_buf_line_count(bufnr)
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, math.min(n, count), false)
+	if count > n then
+		vim.list_extend(lines, vim.api.nvim_buf_get_lines(bufnr, math.max(n, count - n), count, false))
+	end
+	for _, line in ipairs(lines) do
+		if line:match("autoformat:%s*on%f[%W]") then
+			return true
+		end
+	end
+	return false
+end
+
 require("conform").setup({
 	formatters_by_ft = {
 		python = { "black" },
@@ -186,7 +210,12 @@ require("conform").setup({
 		bash = { "shfmt" },
 		lua = { "stylua" },
 	},
-	format_on_save = { timeout_ms = 2000, lsp_fallback = true },
+	format_on_save = function(bufnr)
+		if not autoformat_enabled(bufnr) then
+			return
+		end
+		return { timeout_ms = 2000, lsp_fallback = true }
+	end,
 })
 
 -- [[ LSP ]]
@@ -290,7 +319,10 @@ vim.g.zig_fmt_autosave = 0
 vim.api.nvim_create_autocmd("BufWritePre", {
 	pattern = { "*.zig", "*.zon" },
 	callback = function(ev)
-		vim.lsp.buf.format()
+		if not autoformat_enabled(ev.buf) then
+			return
+		end
+		vim.lsp.buf.format({ bufnr = ev.buf })
 	end,
 })
 
