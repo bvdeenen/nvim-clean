@@ -243,6 +243,7 @@ vim.lsp.enable("pyright")
 vim.lsp.enable("bashls")
 vim.lsp.enable("zls")
 vim.lsp.enable("lua_ls")
+vim.lsp.enable("fsautocomplete")
 local cucumber = {
 	features = { "modules/**/Features/**/*.feature", "sims/**/Features/**/*.feature" },
 	glue = { "modules/**/StepDefinitions/**/*.cs", "sims/**/StepDefinitions/**/*.cs" },
@@ -269,6 +270,9 @@ vim.lsp.config("csharp_ls", {
 			applyFormattingOptions = false,
 		},
 	},
+})
+vim.lsp.config("fsautocomplete", {
+	cmd = { "fsautocomplete", "--adaptive-lsp-enabled" },
 })
 vim.lsp.enable("csharp_ls")
 
@@ -350,11 +354,17 @@ vim.lsp.config["zls"] = {
 		},
 	},
 }
+vim.lsp.config('dafny', {
+  cmd = { 'dafny', 'server' },
+  filetypes = { 'dafny' },
+  root_markers = { '.git' },
+})
 
+vim.lsp.enable('dafny')
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "rs", "gopls", "lua" },
+	pattern = { "rust", "go", "lua", "fsharp" },
 	callback = function()
-		vim.treesitter.start()
+		pcall(vim.treesitter.start)
 	end,
 })
 
